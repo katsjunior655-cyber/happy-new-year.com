@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy New Year 2027</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  color: white;
+  background: linear-gradient(135deg,#080b2b,#253c83,#080b2b);
+  overflow-x: hidden;
+}
+
+.card {
+  position: relative;
+  z-index: 2;
+  width: 90%;
+  max-width: 550px;
+  margin: 25px auto;
+  padding: 30px 15px;
+  border-radius: 25px;
+  background: #ffffff18;
+  border: 1px solid #ffffff55;
+}
+
+h1 { color: #ffdf91; font-size: 38px; }
+
+.year {
+  font-size: 85px;
+  font-weight: bold;
+  color: #ffdf91;
+}
+
+p { line-height: 1.7; font-size: 17px; }
+
+button {
+  padding: 15px 25px;
+  border: none;
+  border-radius: 30px;
+  background: #ffdf91;
+  color: #10183f;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+#message {
+  color: #ffdf91;
+  font-weight: bold;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fireworks"></canvas>
+
+<div class="card">
+
+<h2>✦ A BRAND NEW CHAPTER ✦</h2>
+
+<div class="year">2027</div>
+
+<h1>HAPPY NEW YEAR!</h1>
+
+<p>
+May this New Year bring you happiness,
+success, good health and endless opportunities.
+</p>
+
+<p>
+May your dreams become reality
+and your days be filled with blessings.
+</p>
+
+<button onclick="celebrate()">
+🎆 Celebrate 2027 🎆
+</button>
+
+<p id="message"></p>
+
+<h3>With love and best wishes ❤️</h3>
+<h3>From: Kats Junior</h3>
+
+</div>
+
+<script>
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+let animationRunning = false;
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+// Celebration sound
+function playSound() {
+  const AudioContext =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContext) return;
+
+  const audio = new AudioContext();
+
+  const notes = [
+    { frequency: 523.25, time: 0 },
+    { frequency: 659.25, time: 0.18 },
+    { frequency: 783.99, time: 0.36 },
+    { frequency: 1046.5, time: 0.54 }
+  ];
+
+  notes.forEach(note => {
+    const oscillator = audio.createOscillator();
+    const volume = audio.createGain();
+
+    oscillator.type = "sine";
+    oscillator.frequency.value = note.frequency;
+
+    volume.gain.setValueAtTime(
+      0.0001, audio.currentTime + note.time
+    );
+
+    volume.gain.exponentialRampToValueAtTime(
+      0.2, audio.currentTime + note.time + 0.03
+    );
+
+    volume.gain.exponentialRampToValueAtTime(
+      0.0001, audio.currentTime + note.time + 0.45
+    );
+
+    oscillator.connect(volume);
+    volume.connect(audio.destination);
+
+    oscillator.start(audio.currentTime + note.time);
+    oscillator.stop(audio.currentTime + note.time + 0.5);
+  });
+
+  setTimeout(() => audio.close(), 1800);
+}
+
+// Fireworks
+function burst(x, y) {
+  const colors = [
+    "#ffdf91",
+    "#ff4081",
+    "#00e5ff",
+    "#ffffff",
+    "#b388ff",
+    "#76ff03"
+  ];
+
+  const color = colors[
+    Math.floor(Math.random() * colors.length)
+  ];
+
+  for (let i = 0; i < 65; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 2 + Math.random() * 5;
+
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 80,
+      color
+    });
+  }
+}
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.035;
+    p.life--;
+
+    ctx.globalAlpha = Math.max(0, p.life / 80);
+    ctx.fillStyle = p.color;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+    }
+  }
+
+  ctx.globalAlpha = 1;
+
+  if (particles.length > 0) {
+    requestAnimationFrame(animate);
+  } else {
+    animationRunning = false;
+  }
+}
+
+function celebrate() {
+  document.getElementById("message").innerHTML =
+    "🎉 HAPPY NEW YEAR 2027! 🎉";
+
+  playSound();
+
+  for (let i = 0; i < 12; i++) {
+    setTimeout(() => {
+      burst(
+        Math.random() * canvas.width,
+        80 + Math.random() * canvas.height * 0.6
+      );
+
+      if (!animationRunning) {
+        animationRunning = true;
+        animate();
+      }
+    }, i * 300);
+  }
+}
+</script>
+
+</body>
+</html>
